@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DeliTrack" />
+  <meta name="theme-color" content="#0c0d10" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@300;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+  <title>DeliTrack</title>
+</head>
+<body>
+<div id="app">
+
+  <header class="header">
+    <div class="header-brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">DELI<em>TRACK</em></span>
+    </div>
+    <div class="header-right">
+      <div class="header-meta" id="headerMeta">0 records</div>
+      <button class="lang-toggle" id="langToggle">🇵🇱 PL</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="records">Records</button>
+    <button class="tab" data-tab="add">+ Add</button>
+    <button class="tab" data-tab="week">Week</button>
+    <button class="tab tab-ev" data-tab="evelstar">◈ Evel</button>
+    <button class="tab" data-tab="stats">Stats</button>
+  </nav>
+
+  <!-- RECORDS -->
+  <section class="tab-content active" id="tab-records">
+    <div class="toolbar">
+      <input class="search-input" id="searchInput" type="text" placeholder="Search…" />
+      <button class="btn-export btn-xlsx" id="btnExportXlsx">XLS</button>
+    </div>
+    <div class="list" id="recordsList">
+      <div class="empty-state"><span>📦</span><p>No records yet.</p></div>
+    </div>
+  </section>
+
+  <!-- ADD -->
+  <section class="tab-content" id="tab-add">
+    <form id="addForm" autocomplete="off">
+      <div class="form-row">
+        <label>Date</label>
+        <input type="date" id="fDate" required />
+      </div>
+      <div class="form-row">
+        <label>Apps used</label>
+        <div class="app-picker">
+          <label class="app-chip glovo"><input type="checkbox" name="apps" value="glovo" /><span>Glovo</span></label>
+          <label class="app-chip wolt"><input type="checkbox" name="apps" value="wolt" /><span>Wolt</span></label>
+          <label class="app-chip uber"><input type="checkbox" name="apps" value="uber" /><span>Uber Eats</span></label>
+          <label class="app-chip bolt"><input type="checkbox" name="apps" value="bolt" /><span>Bolt Food</span></label>
+        </div>
+      </div>
+      <div id="perAppFields"></div>
+      <div class="form-row two-col">
+        <div><label>Hours</label><input type="number" id="fHours" min="0" max="24" placeholder="h" required /></div>
+        <div><label>Minutes</label><input type="number" id="fMinutes" min="0" max="59" placeholder="min" value="0" /></div>
+      </div>
+      <div class="form-row">
+        <label>Distance (km)</label>
+        <input type="number" id="fDistance" min="0" step="0.1" placeholder="e.g. 85" />
+      </div>
+      <div class="calc-preview">
+        <div class="preview-row"><span>Orders</span><strong id="pOrders">—</strong></div>
+        <div class="preview-row"><span>Gross</span><strong id="pRawEarnings">—</strong></div>
+        <div class="preview-row"><span>Adjusted</span><strong id="pEarnings">—</strong></div>
+        <div class="preview-row"><span>PLN/h gross</span><strong id="pHourlyRaw">—</strong></div>
+        <div class="preview-row"><span>PLN/h adj.</span><strong id="pHourlyBefore">—</strong></div>
+      </div>
+      <button type="submit" class="btn-submit">Save Record</button>
+    </form>
+  </section>
+
+  <!-- WEEK -->
+  <section class="tab-content" id="tab-week">
+    <div class="toolbar">
+      <input class="search-input" id="wkSearchInput" type="text" placeholder="Search weeks…" />
+      <span class="wk-count" id="wkYearLabel"></span>
+    </div>
+    <div class="list" id="wkList"></div>
+  </section>
+
+  <!-- EVELSTAR -->
+  <section class="tab-content" id="tab-evelstar">
+    <div class="ev-toolbar">
+      <button class="ev-nav-btn" id="evPrevMonth">‹</button>
+      <span class="ev-month-label" id="evMonthLabel">—</span>
+      <button class="ev-nav-btn" id="evNextMonth">›</button>
+    </div>
+    <div class="list ev-body">
+      <div class="ev-section-title">Income</div>
+      <div class="ev-row"><span>Gross earnings</span><strong id="evGross">—</strong></div>
+      <div class="ev-row ev-indent"><span>VAT adj. (÷1.23)</span><strong class="red" id="evVatCut">—</strong></div>
+      <div class="ev-row ev-total-line"><span>Adjusted income</span><strong id="evAdj">—</strong></div>
+      <div class="ev-section-title">Deductions</div>
+      <div class="ev-row">
+        <div><span id="evFuelLabel">Fuel cost (invoices)</span><div class="ev-formula" id="evFuelCount"></div></div>
+        <strong class="red" id="evFuel">—</strong>
+      </div>
+      <div id="evInvoiceList"></div>
+      <button class="ev-add-invoice-btn" id="evAddInvoiceBtn">+ Add fuel invoice</button>
+      <div class="ev-row"><span id="evPartnerLabel">Partnership fee</span><strong class="red" id="evPartner">—</strong></div>
+      <div class="ev-row"><span>ZUS health tax</span><strong class="red" id="evZus">157.56 PLN</strong></div>
+      <div class="ev-row">
+        <div><span>Income tax (8.5%)</span><div class="ev-formula">(adj. − fuel) × 0.915 × 8.5%</div></div>
+        <strong class="red" id="evTax">—</strong>
+      </div>
+      <div class="ev-net-block">
+        <div class="ev-net-label">Monthly take-home</div>
+        <div class="ev-net-value" id="evNet">—</div>
+        <div class="ev-net-sub" id="evNetSub">—</div>
+      </div>
+      <div id="evWaterfall"></div>
+      <div id="evBreakdown"></div>
+      <div class="ev-empty" id="evEmpty"><span>📅</span><p>No records for this month.</p></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="tab-content" id="tab-stats">
+    <div class="list">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Shifts</div><div class="stat-value" id="sTotalShifts">0</div></div>
+        <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-value" id="sTotalOrders">0</div></div>
+        <div class="stat-card wide"><div class="stat-label">Total Gross</div><div class="stat-value" id="sTotalRaw">0.00 PLN</div></div>
+        <div class="stat-card wide"><div class="stat-label">Total Adjusted</div><div class="stat-value" id="sTotalEarnings">0.00 PLN</div></div>
+        <div class="stat-card"><div class="stat-label">Avg PLN/h gross</div><div class="stat-value" id="sAvgHourlyRaw">—</div></div>
+        <div class="stat-card"><div class="stat-label">Avg PLN/h adj.</div><div class="stat-value" id="sAvgHourlyBefore">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Distance</div><div class="stat-value" id="sTotalDistance">0 km</div></div>
+        <div class="stat-card"><div class="stat-label">Total Hours</div><div class="stat-value" id="sTotalHours">0h 0m</div></div>
+      </div>
+      <div class="app-breakdown" id="appBreakdown"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- RECORD MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- FUEL INVOICE MODAL -->
+<div class="modal-overlay" id="fuelModalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="fuelModalClose">✕</button>
+    <div class="modal-head"><div class="modal-title">Fuel Invoice</div></div>
+    <div style="padding:16px">
+      <div class="form-row"><label>Date</label><input type="date" id="fInvDate" /></div>
+      <div class="form-row"><label>Amount (PLN)</label><input type="number" id="fInvAmount" min="0" step="0.01" placeholder="e.g. 180.00" /></div>
+      <div class="form-row two-col">
+        <div><label>Liters</label><input type="number" id="fInvLiters" min="0" step="0.1" placeholder="opt." /></div>
+        <div><label>Note</label><input type="text" id="fInvNote" placeholder="e.g. Orlen" maxlength="30" /></div>
+      </div>
+      <button class="btn-submit" id="fInvSave" style="margin-top:8px">Save Invoice</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
